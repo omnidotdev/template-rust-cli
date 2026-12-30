@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   release:
+    # Runs in projects scaffolded from this template, not in the template repo
+    # itself: the template has no version of its own to release
+    if: ${{ !github.event.repository.is_template }}
     uses: omnidotdev/.github/.github/workflows/release.yml@master
     secrets: inherit
     with:
@@ -64,8 +67,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: {{binary-name}}-${{ matrix.target }}
-          path: {{binary-name}}-${{ matrix.target }}.tar.gz
+          name: "{{binary-name}}-${{ matrix.target }}"
+          path: "{{binary-name}}-${{ matrix.target }}.tar.gz"
 
   publish:
     name: Create GitHub Release
@@ -100,7 +103,7 @@ jobs:
           echo "${BODY}" >> "$GITHUB_OUTPUT"
           echo "${EOF}" >> "$GITHUB_OUTPUT"
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: v${{ steps.version.outputs.version }}
